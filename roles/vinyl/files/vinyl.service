@@ -1,0 +1,13 @@
+[Unit]
+Description=Vinyl library lite
+After=network.target
+
+[Service]
+User=vinyl
+Environment=DATA_DIR=/var/lib/vinyl
+EnvironmentFile=-/etc/vinyl/vinyl.env
+ExecStart=/usr/bin/python3 /opt/vinyl/app.py
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

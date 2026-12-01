@@ -1,0 +1,65 @@
+- name: Install Flask
+  ansible.builtin.apt:
+    name: python3-flask
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: System user vinyl
+  ansible.builtin.user:
+    name: vinyl
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+
+- name: App directory
+  ansible.builtin.file:
+    path: /opt/vinyl
+    state: directory
+
+- name: Data directory
+  ansible.builtin.file:
+    path: /var/lib/vinyl
+    state: directory
+    owner: vinyl
+    group: vinyl
+    mode: "0750"
+
+- name: Copy app
+  ansible.builtin.copy:
+    src: app.py
+    dest: /opt/vinyl/app.py
+  notify: Restart vinyl
+
+- name: Copy frontend
+  ansible.builtin.copy:
+    src: public/
+    dest: /opt/vinyl/public/
+
+- name: Systemd unit
+  ansible.builtin.copy:
+    src: vinyl.service
+    dest: /etc/systemd/system/vinyl.service
+  notify: [Reload systemd, Restart vinyl]
+
+- name: Vinyl service running
+  ansible.builtin.service:
+    name: vinyl
+    state: started
+    enabled: true
+- name: Config directory
+  ansible.builtin.file:
+    path: /etc/vinyl
+    state: directory
+
+- name: Environment file with Discogs token
+  ansible.builtin.copy:
+    content: |
+      DISCOGS_TOKEN={{ discogs_token }}
+    dest: /etc/vinyl/vinyl.env
+    owner: root
+    group: root
+    mode: "0600"
+  when: discogs_token | length > 0
+  no_log: true
+  notify: Restart vinyl
