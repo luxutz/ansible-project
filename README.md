@@ -18,7 +18,10 @@ Sovelluksessa voi hakea, lisätä, muokata ja poistaa levyjä. Viivakoodilla voi
 
 Sovellus on Python/Flask-ohjelma, ja tietokanta on SQLite. Ansible-rooli vinyl asentaa sen kokonaan.
 
-Työnjako luokkakaverin kanssa: _\[Vahvista: kuka teki mitä\]_
+Työnjako luokkakaverin kanssa: 
+  - Aura:
+        - Tailscalen käyttöönotto ja laitteiden lisäys sinne
+        - Ansbile roolit, salasanaton käyttäjä, raportointi
 
 # 2. Ympäristö
 
@@ -29,7 +32,8 @@ Työnjako luokkakaverin kanssa: _\[Vahvista: kuka teki mitä\]_
 
 - Koneet olivat samassa Tailscale-verkossa. Yhteys kohdekoneelle otettiin SSH:lla.
 - Omilta koneilta kirjauduttu balsachelle SSH:lla.
-- Sovellus kuuntelee porttia 4123.
+- Sovellus kuuntelee porttia 4123.  
+![Kuvakaappaus](docs/IMG_0925.jpeg)  
 
 # 3. Vaiheet
 
