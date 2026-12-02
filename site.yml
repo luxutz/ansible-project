@@ -3,4 +3,5 @@
   roles:
     - auransible
     - vinyl
+    - ufw
 

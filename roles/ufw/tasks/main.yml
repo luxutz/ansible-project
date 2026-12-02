@@ -1,0 +1,36 @@
+- name: Install UFW
+  apt:
+    name: ufw
+    state: present
+
+- name: Allow SSH access
+  community.general.ufw:
+    rule: allow
+    name: OpenSSH
+
+- name: Allow application port
+  community.general.ufw:
+    rule: allow
+    port: 4123
+    proto: tcp
+
+- name: Set incoming traffic policy
+  community.general.ufw:
+    direction: incoming
+    policy: deny
+
+- name: Set outgoing traffic policy
+  community.general.ufw:
+    direction: outgoing
+    policy: allow
+
+- name: Enable UFW
+  community.general.ufw:
+    state: enabled
+  notify: Restart UFW
+
+- name: Ensure UFW service is started
+  ansible.builtin.systemd_service:
+    name: ufw
+    state: started
+    enabled: true
