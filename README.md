@@ -2,7 +2,7 @@
 
 Miniprojekti: Levykirjasto lite Ansiblella
 
-**Tekijät:** _\[Vahvista: omat ja luokkakaverin nimet, kotisivu\]_
+**Tekijät:** Lukas & Aura
 
 **Tarkoitus:** Levykokoelman verkkosovellus asentuu tyhjälle Debian-koneelle yhdellä Ansible-ajolla. Ajo on idempotentti.
 
