@@ -19,9 +19,7 @@ Sovelluksessa voi hakea, lisätä, muokata ja poistaa levyjä. Viivakoodilla voi
 Sovellus on Python/Flask-ohjelma, ja tietokanta on SQLite. Ansible-rooli vinyl asentaa sen kokonaan.
 
 Työnjako luokkakaverin kanssa: 
-  - Aura:
-        - Tailscalen käyttöönotto ja laitteiden lisäys sinne
-        - Ansbile roolit, salasanaton käyttäjä, raportointi
+  - Aura: Tailscalen käyttöönotto ja laitteiden lisäys sinne. Ansible roolit, salasanaton käyttäjä, raportointi
 
 # 2. Ympäristö
 
