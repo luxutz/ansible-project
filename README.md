@@ -6,7 +6,7 @@ Miniprojekti: Levykirjasto lite Ansiblella
 
 **Tarkoitus:** Levykokoelman verkkosovellus asentuu tyhjälle Debian-koneelle yhdellä Ansible-ajolla. Ajo on idempotentti.
 
-**Varasto:** [git@github.com:luxutz/testi.git](https://github.com/luxutz/ansible-project/)
+**Varasto:** [repo](https://github.com/luxutz/ansible-project)
 
 **Ruutukaappaus:**
 
