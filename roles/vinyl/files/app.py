@@ -1,18 +1,18 @@
 import json
 import os
-import sqlite3
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
 
+import psycopg2
+import psycopg2.extras
 from flask import Flask, jsonify, request, send_from_directory
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 PUBLIC = os.path.join(BASE, "public")
-DATA_DIR = os.environ.get("DATA_DIR", BASE)
-DB_PATH = os.path.join(DATA_DIR, "vinyl-library.db")
+DB_NAME = os.environ.get("DB_NAME", "vinyl")
 PORT = int(os.environ.get("PORT", "4123"))
 DISCOGS_TOKEN = os.environ.get("DISCOGS_TOKEN", "")
 
@@ -30,17 +30,14 @@ DEMO = [
 app = Flask(__name__, static_folder=PUBLIC, static_url_path="")
 
 
-def connect():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-
 def run(sql, args=()):
-    conn = connect()
+    # No host given: psycopg2 uses the local socket and PostgreSQL identifies
+    # us by the OS user (peer authentication). No password is needed.
+    conn = psycopg2.connect(dbname=DB_NAME)
     try:
-        with conn:
-            return [dict(r) for r in conn.execute(sql, args).fetchall()]
+        with conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(sql, args)
+            return [dict(r) for r in cur.fetchall()] if cur.description else []
     finally:
         conn.close()
 
@@ -48,20 +45,19 @@ def run(sql, args=()):
 def insert(rec):
     run("""INSERT INTO records (id, artist, album, year, genre, format, condition,
            notes, barcode, cover_url, discogs_id, added)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
         (rec["id"], rec["artist"], rec["album"], rec["year"], rec["genre"],
          rec["format"], rec["condition"], rec["notes"], rec["barcode"],
          rec["cover_url"], rec["discogs_id"], rec["added"]))
 
 
 def init():
-    os.makedirs(DATA_DIR, exist_ok=True)
-    fresh = not os.path.exists(DB_PATH)
+    fresh = run("SELECT to_regclass('public.records') AS t")[0]["t"] is None
     run("""CREATE TABLE IF NOT EXISTS records (
         id TEXT PRIMARY KEY, artist TEXT NOT NULL, album TEXT NOT NULL,
         year TEXT, genre TEXT, format TEXT, condition TEXT, notes TEXT,
-        barcode TEXT, cover_url TEXT, discogs_id TEXT, added INTEGER NOT NULL)""")
-    if fresh:  # demo data only when the database is created
+        barcode TEXT, cover_url TEXT, discogs_id TEXT, added BIGINT NOT NULL)""")
+    if fresh:  # demo data only when the table is created
         for artist, album, year, genre in DEMO:
             insert({"id": str(uuid.uuid4()), "artist": artist, "album": album,
                     "year": year, "genre": genre, "format": "LP",
@@ -77,7 +73,7 @@ def index():
 
 @app.get("/api/records")
 def list_records():
-    return jsonify(run("SELECT * FROM records ORDER BY artist COLLATE NOCASE"))
+    return jsonify(run("SELECT * FROM records ORDER BY lower(artist)"))
 
 
 @app.post("/api/records")
@@ -91,25 +87,25 @@ def add_record():
     rec["id"] = str(uuid.uuid4())
     rec["added"] = int(time.time() * 1000)
     insert(rec)
-    return jsonify(run("SELECT * FROM records WHERE id = ?", (rec["id"],))[0]), 201
+    return jsonify(run("SELECT * FROM records WHERE id = %s", (rec["id"],))[0]), 201
 
 
 @app.put("/api/records/<rid>")
 def update_record(rid):
-    rows = run("SELECT * FROM records WHERE id = ?", (rid,))
+    rows = run("SELECT * FROM records WHERE id = %s", (rid,))
     if not rows:
         return jsonify(error="not found"), 404
     b = request.get_json(silent=True) or {}
     merged = {**rows[0], **{f: b[f] for f in FIELDS if f in b}}
-    run("""UPDATE records SET artist=?, album=?, year=?, genre=?, format=?,
-           condition=?, notes=?, barcode=?, cover_url=?, discogs_id=? WHERE id=?""",
+    run("""UPDATE records SET artist=%s, album=%s, year=%s, genre=%s, format=%s,
+           condition=%s, notes=%s, barcode=%s, cover_url=%s, discogs_id=%s WHERE id=%s""",
         (*[merged[f] for f in FIELDS], rid))
-    return jsonify(run("SELECT * FROM records WHERE id = ?", (rid,))[0])
+    return jsonify(run("SELECT * FROM records WHERE id = %s", (rid,))[0])
 
 
 @app.delete("/api/records/<rid>")
 def delete_record(rid):
-    run("DELETE FROM records WHERE id = ?", (rid,))
+    run("DELETE FROM records WHERE id = %s", (rid,))
     return "", 204
 
 

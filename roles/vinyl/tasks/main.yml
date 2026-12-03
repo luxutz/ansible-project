@@ -1,9 +1,15 @@
-- name: Install Flask
+- name: Install packages
   ansible.builtin.apt:
-    name: python3-flask
+    name: [python3-flask, python3-psycopg2, postgresql, acl]
     state: present
     update_cache: true
     cache_valid_time: 3600
+
+- name: PostgreSQL running
+  ansible.builtin.service:
+    name: postgresql
+    state: started
+    enabled: true
 
 - name: System user vinyl
   ansible.builtin.user:
@@ -12,18 +18,23 @@
     shell: /usr/sbin/nologin
     create_home: false
 
+- name: Database user vinyl
+  community.postgresql.postgresql_user:
+    name: vinyl
+  become: true
+  become_user: postgres
+
+- name: Database vinyl
+  community.postgresql.postgresql_db:
+    name: vinyl
+    owner: vinyl
+  become: true
+  become_user: postgres
+
 - name: App directory
   ansible.builtin.file:
     path: /opt/vinyl
     state: directory
-
-- name: Data directory
-  ansible.builtin.file:
-    path: /var/lib/vinyl
-    state: directory
-    owner: vinyl
-    group: vinyl
-    mode: "0750"
 
 - name: Copy app
   ansible.builtin.copy:
@@ -42,11 +53,6 @@
     dest: /etc/systemd/system/vinyl.service
   notify: [Reload systemd, Restart vinyl]
 
-- name: Vinyl service running
-  ansible.builtin.service:
-    name: vinyl
-    state: started
-    enabled: true
 - name: Config directory
   ansible.builtin.file:
     path: /etc/vinyl
@@ -63,3 +69,9 @@
   when: discogs_token | length > 0
   no_log: true
   notify: Restart vinyl
+
+- name: Vinyl service running
+  ansible.builtin.service:
+    name: vinyl
+    state: started
+    enabled: true
