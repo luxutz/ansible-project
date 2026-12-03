@@ -17,9 +17,9 @@ Teimme levykirjastosovelluksen ClaudeAI:lla ja asensimme sen Ansiblella toiselle
 **Huomioita**: 
 - Sovelluksessa viivakoodilla haku toimii vain, jos on luonut itselleen **discogs api-avaimen**. Tämä onnistuu <https://discogs.com/settings/developers>. Jotta oman avaimen saa toimimaan on se kirjoitettava tiedostoon: `secrets.yml.example`ja poistettava ".example" loppuosa.
 
-Sovellus on Python/Flask-ohjelma, ja tietokanta on SQLite. Ansible-rooli vinyl asentaa sen kokonaan.
+Sovellus on Python/Flask-ohjelma, ja tietokanta on PostgreSQL. Ansible-rooli vinyl asentaa sen kokonaan.
 
-Ansible asentaa myös ufw-palomuurin ja konfiguroi sen sallimaan vain SSH- ja sovellus-sivun yhteydet
+Ansible asentaa myös ufw-palomuurin ja konfiguroi sen sallimaan vain SSH- ja sovellus-sivun yhteydet.
 
 Työnjako luokkakaverin kanssa: 
   - Aura: Tailscalen käyttöönotto ja laitteiden lisäys sinne. Ansible roolit, salasanaton käyttäjä, raportointi
@@ -89,6 +89,7 @@ Arvo changed=0 osoitti, että mikään ei muuttunut. Ajo oli idempotentti.
 ----------------------------------------------------------------
 # Lähteet:
 
+SQL muistinvirkistys: <https://www.w3schools.com/sql/default.asp>
 sudoless user: <https://auriskauris.github.io/LINUX-courses/h2>  
 Gitin käyttö <https://git-scm.com/book/en/v2>  
 Hello Ansible <https://terokarvinen.com/hello-ansible/> by Tero Karvinen  
