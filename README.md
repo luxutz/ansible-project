@@ -15,7 +15,7 @@ Miniprojekti: Levykirjasto lite Ansiblella
 Teimme levykirjastosovelluksen ClaudeAI:lla ja asensimme sen Ansiblella toiselle koneelle. Sovelluksessa voi hakea, lisätä, muokata ja poistaa levyjä. Viivakoodilla voi hakea levyn tiedot Discogsista.
 
 **Huomioita**: 
-- Sovelluksessa viivakoodilla haku toimii vain, jos on luonut itselleen **discogs api-avaimen**. Tämä onnistuu <https://discogs.com/settings/developers>. Jotta oman avaimen saa toimimaan on se kirjoitettava tiedostoon: `secrets.yml.example`ja poistettava ".example" loppuosa.
+- Sovelluksessa viivakoodilla haku toimii vain, jos on luonut itselleen **discogs api-avaimen**. Tämä onnistuu <https://discogs.com/settings/developers>. Jotta oman avaimen saa toimimaan on se kirjoitettava tiedostoon: `secrets.yml´.
 
 Sovellus on Python/Flask-ohjelma, ja tietokanta on PostgreSQL. Ansible-rooli vinyl ajaa sovelluksen.
 
