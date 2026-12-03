@@ -17,7 +17,7 @@ Teimme levykirjastosovelluksen ClaudeAI:lla ja asensimme sen Ansiblella toiselle
 **Huomioita**: 
 - Sovelluksessa viivakoodilla haku toimii vain, jos on luonut itselleen **discogs api-avaimen**. Tämä onnistuu <https://discogs.com/settings/developers>. Jotta oman avaimen saa toimimaan on se kirjoitettava tiedostoon: `secrets.yml.example`ja poistettava ".example" loppuosa.
 
-Sovellus on Python/Flask-ohjelma, ja tietokanta on PostgreSQL. Ansible-rooli vinyl asentaa sen kokonaan.
+Sovellus on Python/Flask-ohjelma, ja tietokanta on PostgreSQL. Ansible-rooli vinyl ajaa sovelluksen.
 
 Ansible asentaa myös ufw-palomuurin ja konfiguroi sen sallimaan vain SSH- ja sovellus-sivun yhteydet.
 
